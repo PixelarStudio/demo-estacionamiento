@@ -81,7 +81,11 @@ export async function sembrarDemo(db: DB, ahora = Date.now()) {
   await db.delete(cajas);
   await db.delete(abonadoPatentes);
   await db.delete(abonados);
-  await db.update(configuracion).set(CONFIG_DEMO).where(eq(configuracion.id, 1));
+  // Los datos del negocio (nombre, dirección, teléfonos, pie del ticket) se conservan si ya se cargaron
+  const actual = await db.select().from(configuracion).where(eq(configuracion.id, 1)).get();
+  const { negocio, direccion, telefono, pie, ...reglas } = CONFIG_DEMO;
+  const propios = actual && actual.negocio !== CONFIG_DEMO.negocio && actual.negocio !== 'Estacionamiento';
+  await db.update(configuracion).set(propios ? reglas : CONFIG_DEMO).where(eq(configuracion.id, 1));
   const listaTarifas = await db.select().from(tarifas).all();
   await db.update(tarifas).set({ precioHora: 3000, activa: true }).where(inArray(tarifas.id, listaTarifas.map((t) => t.id)));
   const auto = listaTarifas.find((t) => t.codigo === 'AUTO') ?? listaTarifas[0];
