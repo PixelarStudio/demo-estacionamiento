@@ -24,75 +24,284 @@ if (Astro.request.method === 'POST') {
   }
 }
 const negocio = (await obtenerConfig(db()).catch(() => null))?.negocio ?? 'Estacionamiento';
-const placas = [['AB 123 CD', false], ['AE 904 LM', false], ['HJK 250', true]] as const;
+const nombreCorto = negocio.split('\n').pop() ?? negocio;
+const funciones = [
+  { t: 'Lectura automática de patentes', d: 'Las cámaras registran cada entrada y salida.', i: 'M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10' },
+  { t: 'Cobro exacto por fracción', d: 'Tarifas, abonados y sin cargo, sin cuentas a mano.', i: 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' },
+  { t: 'Caja y cierres al instante', d: 'Desde la cabina, el celular o la PC de tu casa.', i: 'M3 3v18h18M7 15l4-4 3 3 5-6' },
+];
+const avatar: Record<string, string> = { admin: 'bg-brand text-brandink', operador: 'bg-accent text-[#1a1300]' };
 ---
 
-<Base titulo={`Ingresar · ${negocio.split('\n').pop()}`}>
-  <div class="min-h-dvh grid lg:grid-cols-2">
-    <div class="hidden lg:flex flex-col justify-between bg-nav text-navink p-12 relative overflow-hidden">
-      <div class="absolute inset-0 opacity-[.07]" style="background:repeating-linear-gradient(90deg,transparent 0 118px,#fff 118px 122px)"></div>
-      <div class="relative flex items-center gap-3">
-        <div class="w-12 h-12 rounded-xl bg-brand text-white font-display font-bold text-2xl flex items-center justify-center">P</div>
-        <div class="font-display text-xl font-semibold whitespace-pre-line leading-tight">{negocio}</div>
-      </div>
-      <div class="relative max-w-md">
-        <div class="font-display text-4xl font-semibold leading-tight">Tu playa, en el celular.</div>
-        <p class="text-navmuted mt-3">Ingresos por patente, cobro automático por fracción, caja y cierres. Desde la cabina o desde donde estés.</p>
-      </div>
-      <div class="relative flex gap-3">
-        {placas.map(([p, vieja]) => <span class:list={['plate md', vieja && 'old']}><span class="band">REPÚBLICA ARGENTINA</span><span class="txt">{p}</span></span>)}
-      </div>
-    </div>
+<Base titulo={`Ingresar · ${nombreCorto}`}>
+  <div class="min-h-dvh grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] bg-bg">
+    <!-- ───────── Panel de marca ───────── -->
+    <aside class="login-hero hidden lg:flex flex-col justify-between text-navink p-12 xl:p-16 relative overflow-hidden">
+      <svg class="absolute inset-0 w-full h-full" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 900">
+        <defs>
+          <pattern id="lugares" width="64" height="150" patternUnits="userSpaceOnUse">
+            <path d="M0 0v118" stroke="#ffffff" stroke-opacity=".09" stroke-width="2.5" />
+          </pattern>
+          <radialGradient id="brillo" cx="78%" cy="12%" r="70%">
+            <stop offset="0" stop-color="#2f62f0" stop-opacity=".45" />
+            <stop offset="1" stop-color="#2f62f0" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="fundido" x1="0" y1="0" x2="0" y2="1">
+            <stop offset=".35" stop-color="#0a1120" stop-opacity="0" />
+            <stop offset="1" stop-color="#0a1120" stop-opacity=".95" />
+          </linearGradient>
+        </defs>
+        <rect width="800" height="900" fill="url(#brillo)" />
+        <g transform="rotate(-8 400 450)">
+          <rect x="-200" y="80" width="1200" height="118" fill="url(#lugares)" />
+          <rect x="-200" y="330" width="1200" height="118" fill="url(#lugares)" />
+          <rect x="-200" y="580" width="1200" height="118" fill="url(#lugares)" />
+          <path d="M-200 264H1000M-200 514H1000" stroke="#f2b705" stroke-opacity=".35" stroke-width="3" stroke-dasharray="34 26" />
+          <g fill="#ffffff" fill-opacity=".04">
+            <rect x="140" y="92" width="44" height="92" rx="12" /><rect x="268" y="92" width="44" height="92" rx="12" />
+            <rect x="460" y="92" width="44" height="92" rx="12" /><rect x="524" y="92" width="44" height="92" rx="12" />
+            <rect x="204" y="342" width="44" height="92" rx="12" /><rect x="396" y="342" width="44" height="92" rx="12" />
+            <rect x="652" y="342" width="44" height="92" rx="12" /><rect x="76" y="592" width="44" height="92" rx="12" />
+            <rect x="332" y="592" width="44" height="92" rx="12" /><rect x="588" y="592" width="44" height="92" rx="12" />
+          </g>
+          <rect x="588" y="92" width="44" height="92" rx="12" fill="#2f62f0" fill-opacity=".5" />
+        </g>
+        <rect width="800" height="900" fill="url(#fundido)" />
+      </svg>
 
-    <div class="flex items-center justify-center gutter py-10">
-      <form method="post" class="w-full max-w-sm flex flex-col gap-4">
-        <div class="lg:hidden flex items-center gap-3 mb-2">
-          <div class="w-11 h-11 rounded-xl bg-brand text-white font-display font-bold text-xl flex items-center justify-center">P</div>
-          <div class="font-display text-lg font-semibold whitespace-pre-line leading-tight">{negocio}</div>
-        </div>
+      <div class="relative flex items-center gap-3.5">
+        <div class="marca w-12 h-12 text-[26px]">P</div>
         <div>
-          <h1 class="font-display text-3xl font-semibold">Ingresar</h1>
-          <p class="text-muted text-sm mt-1">Usá tu usuario y contraseña.</p>
+          <div class="font-display text-lg font-semibold leading-tight whitespace-pre-line">{negocio}</div>
+          <div class="text-[13px] text-navmuted">Sistema de gestión de playa</div>
         </div>
-        {error && <div role="alert" class="rounded-xl px-4 py-3 text-sm bg-dangersoft text-danger font-medium">{error}</div>}
-        <label class="flex flex-col gap-1.5">
-          <span class="text-sm font-medium">Usuario</span>
-          <input id="usuario" name="usuario" value={usuario} class="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-ink focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="60" />
-        </label>
-        <label class="flex flex-col gap-1.5">
-          <span class="text-sm font-medium">Contraseña</span>
-          <input id="password" name="password" type="password" class="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-ink focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent" autocomplete="current-password" required maxlength="200" />
-        </label>
-        <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand text-brandink font-semibold px-4 py-3.5 w-full hover:brightness-110 active:scale-[.98] transition">
-          Entrar
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
-        {
-          DEMO_MODE && (
-            <div class="bg-surface border border-line rounded-2xl p-4">
-              <div class="label mb-2">Usuarios de prueba · contraseña {PASSWORD_DEMO}</div>
-              <div class="grid grid-cols-3 gap-2">
-                {USUARIOS_DEMO.map((u) => (
-                  <button type="button" data-demo={u.usuario} class="rounded-xl border border-line bg-surface2 px-2 py-2 text-sm hover:border-brand">
-                    <div class="font-semibold">{u.usuario}</div>
-                    <div class="text-[11px] text-muted">{u.rol}</div>
-                  </button>
-                ))}
-              </div>
+      </div>
+
+      <div class="relative max-w-lg">
+        <div class="lectura mb-10">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2 text-[12px] font-medium text-navmuted">
+              <span class="pulso"></span> Cámara de entrada
             </div>
-          )
-        }
-      </form>
-    </div>
+            <span class="text-[12px] text-navmuted">Así se registra cada auto</span>
+          </div>
+          <div class="flex items-center gap-4 mt-3">
+            <span class="plate md"><span class="band">REPÚBLICA ARGENTINA</span><span class="txt">AE 904 LM</span></span>
+            <div class="min-w-0">
+              <div class="text-[15px] font-semibold">Ticket N.º 0418 creado</div>
+              <div class="text-[13px] text-navmuted">Lectura 98 % · tarifa por hora</div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="font-display text-[42px] xl:text-5xl font-semibold leading-[1.05] tracking-tight">Tu playa, bajo control desde cualquier lugar.</h2>
+        <ul class="mt-8 flex flex-col gap-5">
+          {funciones.map((f) => (
+            <li class="flex gap-4">
+              <span class="shrink-0 w-10 h-10 rounded-xl grid place-items-center bg-white/[.07] ring-1 ring-white/10">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={f.i} /></svg>
+              </span>
+              <div>
+                <div class="font-semibold text-[15px]">{f.t}</div>
+                <div class="text-[14px] text-navmuted">{f.d}</div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="relative flex items-center justify-between text-[12.5px] text-navmuted">
+        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#3cc492]"></span> Datos resguardados en la nube</span>
+        <span>© {new Date().getFullYear()} {nombreCorto}</span>
+      </div>
+    </aside>
+
+    <!-- ───────── Formulario ───────── -->
+    <main class="flex flex-col min-h-dvh">
+      <div class="lg:hidden login-hero text-navink gutter pt-[calc(env(safe-area-inset-top,0px)+28px)] pb-14 relative overflow-hidden">
+        <div class="relative flex items-center gap-3">
+          <div class="marca w-11 h-11 text-2xl">P</div>
+          <div>
+            <div class="font-display text-[17px] font-semibold leading-tight whitespace-pre-line">{negocio}</div>
+            <div class="text-[12.5px] text-navmuted">Sistema de gestión de playa</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 flex items-start lg:items-center justify-center gutter pb-10 -mt-8 lg:mt-0">
+        <form method="post" id="form-login" class="tarjeta-login w-full max-w-[420px] flex flex-col gap-5" novalidate>
+          <div>
+            <h1 class="font-display text-[28px] font-semibold tracking-tight">Iniciar sesión</h1>
+            <p class="text-muted text-[15px] mt-1">Ingresá con tu usuario para continuar.</p>
+          </div>
+
+          {
+            error && (
+              <div role="alert" class="flex items-start gap-3 rounded-xl px-4 py-3 text-[14px] bg-dangersoft text-danger border border-danger/25">
+                <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0 mt-px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" /></svg>
+                <span class="font-medium">{error}</span>
+              </div>
+            )
+          }
+
+          <div class="flex flex-col gap-1.5">
+            <label for="usuario" class="text-[14px] font-medium">Usuario</label>
+            <div class="campo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+              <input id="usuario" name="usuario" value={usuario} placeholder="tu usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="60" autofocus={!usuario} />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="password" class="text-[14px] font-medium">Contraseña</label>
+            <div class="campo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+              <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required maxlength="200" autofocus={!!usuario} />
+              <button type="button" id="ver-clave" class="ver" aria-label="Mostrar contraseña" aria-pressed="false">
+                <svg class="ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+                <svg class="ojo-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M3 3l18 18M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
+              </button>
+            </div>
+            <p id="mayus" class="hidden text-[13px] text-warn font-medium">Bloq Mayús está activado.</p>
+          </div>
+
+          <button id="entrar" class="boton-entrar">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="txt">Ingresar</span>
+            <svg class="flecha w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+
+          {
+            DEMO_MODE && (
+              <div class="pt-1">
+                <div class="flex items-center gap-3 text-[12px] text-muted">
+                  <span class="h-px flex-1 bg-line"></span>
+                  <span class="font-medium">Acceso de demostración · clave {PASSWORD_DEMO}</span>
+                  <span class="h-px flex-1 bg-line"></span>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 mt-4">
+                  {USUARIOS_DEMO.map((u) => (
+                    <button type="button" data-demo={u.usuario} class="demo-user">
+                      <span class:list={['w-9 h-9 rounded-full grid place-items-center font-display font-bold text-[15px]', avatar[u.rol]]}>{u.usuario.charAt(0).toUpperCase()}</span>
+                      <span class="text-[14px] font-semibold leading-tight">{u.usuario}</span>
+                      <span class="text-[12px] text-muted leading-tight">{u.rol === 'admin' ? 'Administrador' : 'Operador'}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+
+          <p class="flex items-center justify-center gap-1.5 text-[12.5px] text-muted pt-1">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z" /></svg>
+            Conexión cifrada · cada acceso queda registrado
+          </p>
+        </form>
+      </div>
+    </main>
   </div>
 </Base>
 
+<style>
+  .login-hero {
+    background: radial-gradient(120% 80% at 85% 0%, #17305f 0%, transparent 60%), linear-gradient(160deg, #0f1a2e 0%, #0a1120 55%, #070c17 100%);
+  }
+  .marca {
+    display: grid; place-items: center; border-radius: 14px; font-family: var(--font-display); font-weight: 700; color: #fff;
+    background: linear-gradient(145deg, #3a6cf4, #1f4fd1); box-shadow: 0 8px 24px -8px rgb(47 98 240 / .7), inset 0 1px 0 rgb(255 255 255 / .25);
+  }
+  .lectura {
+    border-radius: 18px; padding: 16px 18px; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .1);
+    backdrop-filter: blur(8px); box-shadow: 0 20px 50px -20px rgb(0 0 0 / .6); max-width: 420px;
+  }
+  .pulso { width: 8px; height: 8px; border-radius: 50%; background: #3cc492; box-shadow: 0 0 0 0 rgb(60 196 146 / .6); animation: pulso 2s infinite; }
+  @keyframes pulso { 70% { box-shadow: 0 0 0 7px rgb(60 196 146 / 0); } 100% { box-shadow: 0 0 0 0 rgb(60 196 146 / 0); } }
+
+  .tarjeta-login {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px 24px;
+    box-shadow: 0 1px 2px rgb(13 23 38 / .04), 0 24px 60px -24px rgb(13 23 38 / .25);
+    position: relative;
+  }
+  @media (min-width: 1024px) {
+    .tarjeta-login { background: transparent; border: 0; box-shadow: none; padding: 0; }
+  }
+
+  .campo {
+    display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; height: 52px; border-radius: 14px;
+    background: var(--surface-2); border: 1px solid var(--line); transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .campo:hover { border-color: color-mix(in srgb, var(--muted) 45%, var(--line)); }
+  .campo:focus-within { border-color: var(--brand); background: var(--surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); }
+  .campo > svg { width: 19px; height: 19px; color: var(--muted); flex-shrink: 0; }
+  .campo:focus-within > svg { color: var(--brand); }
+  .campo input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; color: var(--ink); }
+  .campo input::placeholder { color: var(--muted); opacity: .6; }
+  .campo input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px var(--surface-2) inset; -webkit-text-fill-color: var(--ink); }
+  .ver { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
+  .ver:hover { background: var(--line); color: var(--ink); }
+  .ver svg { width: 19px; height: 19px; }
+  .ver .ojo-no, .ver[aria-pressed='true'] .ojo { display: none; }
+  .ver[aria-pressed='true'] .ojo-no { display: block; }
+
+  .boton-entrar {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; width: 100%;
+    border-radius: 14px; font-weight: 600; font-size: 16px; color: #fff;
+    background: linear-gradient(180deg, #3a6cf4, #1f4fd1); box-shadow: 0 10px 24px -10px rgb(31 79 209 / .8), inset 0 1px 0 rgb(255 255 255 / .2);
+    transition: transform .12s, box-shadow .15s, filter .15s;
+  }
+  .boton-entrar:hover { filter: brightness(1.07); box-shadow: 0 14px 30px -10px rgb(31 79 209 / .9), inset 0 1px 0 rgb(255 255 255 / .2); }
+  .boton-entrar:hover .flecha { transform: translateX(3px); }
+  .boton-entrar:active { transform: scale(.985); }
+  .flecha { transition: transform .15s; }
+  .spinner { display: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .35); border-top-color: #fff; animation: gira .7s linear infinite; }
+  .boton-entrar[data-cargando] { pointer-events: none; filter: saturate(.85); }
+  .boton-entrar[data-cargando] .spinner { display: block; }
+  .boton-entrar[data-cargando] .flecha { display: none; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+
+  .demo-user {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px 12px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--surface); transition: border-color .15s, transform .12s, box-shadow .15s;
+  }
+  .demo-user:hover { border-color: var(--brand); box-shadow: 0 8px 20px -12px rgb(31 79 209 / .5); transform: translateY(-1px); }
+  .demo-user:active { transform: scale(.97); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pulso, .spinner { animation: none; }
+    .boton-entrar, .demo-user, .flecha { transition: none; }
+  }
+</style>
+
 <script define:vars={{ clave: DEMO_MODE ? PASSWORD_DEMO : '' }}>
+  const form = document.getElementById('form-login');
+  const usuario = document.getElementById('usuario');
+  const pass = document.getElementById('password');
+  const boton = document.getElementById('entrar');
+
+  form.addEventListener('submit', (e) => {
+    if (!usuario.value.trim()) { e.preventDefault(); return usuario.focus(); }
+    if (!pass.value) { e.preventDefault(); return pass.focus(); }
+    boton.dataset.cargando = '';
+    boton.querySelector('.txt').textContent = 'Ingresando…';
+  });
+
+  const ver = document.getElementById('ver-clave');
+  ver.addEventListener('click', () => {
+    const mostrar = pass.type === 'password';
+    pass.type = mostrar ? 'text' : 'password';
+    ver.setAttribute('aria-pressed', String(mostrar));
+    ver.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    pass.focus();
+  });
+
+  const mayus = document.getElementById('mayus');
+  pass.addEventListener('keyup', (e) => mayus.classList.toggle('hidden', !e.getModifierState?.('CapsLock')));
+
   document.querySelectorAll('[data-demo]').forEach((b) =>
     b.addEventListener('click', () => {
-      document.getElementById('usuario').value = b.dataset.demo;
-      document.getElementById('password').value = clave;
-      b.closest('form').requestSubmit();
+      usuario.value = b.dataset.demo;
+      pass.value = clave;
+      form.requestSubmit();
     }),
   );
 </script>
