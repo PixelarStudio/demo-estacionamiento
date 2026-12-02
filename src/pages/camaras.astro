@@ -1,0 +1,11 @@
+---
+import PanelLayout from '../layouts/PanelLayout.astro';
+import Camaras from '../components/vistas/Camaras.tsx';
+import { cargarPanel } from '../lib/server/pagina';
+
+const panel = await cargarPanel(Astro);
+---
+
+<PanelLayout titulo="Cámaras" vista="camaras" panel={panel}>
+  <Camaras client:load inicial={panel} />
+</PanelLayout>

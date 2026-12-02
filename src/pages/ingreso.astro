@@ -1,0 +1,11 @@
+---
+import PanelLayout from '../layouts/PanelLayout.astro';
+import Ingreso from '../components/vistas/Ingreso.tsx';
+import { cargarPanel } from '../lib/server/pagina';
+
+const panel = await cargarPanel(Astro);
+---
+
+<PanelLayout titulo="Nuevo ingreso" vista="ingreso" panel={panel}>
+  <Ingreso client:load inicial={panel} />
+</PanelLayout>

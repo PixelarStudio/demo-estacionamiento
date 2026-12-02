@@ -1,0 +1,11 @@
+---
+import PanelLayout from '../layouts/PanelLayout.astro';
+import CajaVista from '../components/vistas/CajaVista.tsx';
+import { cargarPanel } from '../lib/server/pagina';
+
+const panel = await cargarPanel(Astro);
+---
+
+<PanelLayout titulo="Caja" vista="caja" panel={panel}>
+  <CajaVista client:load inicial={panel} />
+</PanelLayout>

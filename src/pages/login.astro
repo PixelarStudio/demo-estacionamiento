@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import { DEMO_MODE } from 'astro:env/server';
+import { iniciarSesion, ponerCookie } from '../lib/server/auth';
+import { db } from '../lib/server/db';
+import { obtenerConfig } from '../lib/server/servicio';
+import { USUARIOS_DEMO, PASSWORD_DEMO } from '../db/semilla';
+
+let error = '';
+let usuario = '';
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  usuario = String(f.get('usuario') ?? '').slice(0, 60);
+  const pass = String(f.get('password') ?? '').slice(0, 200);
+  if (!usuario || !pass) error = 'Completá usuario y contraseña.';
+  else {
+    const r = await iniciarSesion(usuario, pass, Astro.request.headers.get('user-agent'));
+    if (r.ok) {
+      ponerCookie(Astro.cookies, r.token, r.expira);
+      return Astro.redirect('/', 303);
+    }
+    error = r.error;
+    Astro.response.status = 401;
+  }
+}
+const negocio = (await obtenerConfig(db()).catch(() => null))?.negocio ?? 'Estacionamiento';
+const placas = [['AB 123 CD', false], ['AE 904 LM', false], ['HJK 250', true]] as const;
+---
+
+<Base titulo={`Ingresar · ${negocio.split('\n').pop()}`}>
+  <div class="min-h-dvh grid lg:grid-cols-2">
+    <div class="hidden lg:flex flex-col justify-between bg-nav text-navink p-12 relative overflow-hidden">
+      <div class="absolute inset-0 opacity-[.07]" style="background:repeating-linear-gradient(90deg,transparent 0 118px,#fff 118px 122px)"></div>
+      <div class="relative flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl bg-brand text-white font-display font-bold text-2xl flex items-center justify-center">P</div>
+        <div class="font-display text-xl font-semibold whitespace-pre-line leading-tight">{negocio}</div>
+      </div>
+      <div class="relative max-w-md">
+        <div class="font-display text-4xl font-semibold leading-tight">Tu playa, en el celular.</div>
+        <p class="text-navmuted mt-3">Ingresos por patente, cobro automático por fracción, caja y cierres. Desde la cabina o desde donde estés.</p>
+      </div>
+      <div class="relative flex gap-3">
+        {placas.map(([p, vieja]) => <span class:list={['plate md', vieja && 'old']}><span class="band">REPÚBLICA ARGENTINA</span><span class="txt">{p}</span></span>)}
+      </div>
+    </div>
+
+    <div class="flex items-center justify-center gutter py-10">
+      <form method="post" class="w-full max-w-sm flex flex-col gap-4">
+        <div class="lg:hidden flex items-center gap-3 mb-2">
+          <div class="w-11 h-11 rounded-xl bg-brand text-white font-display font-bold text-xl flex items-center justify-center">P</div>
+          <div class="font-display text-lg font-semibold whitespace-pre-line leading-tight">{negocio}</div>
+        </div>
+        <div>
+          <h1 class="font-display text-3xl font-semibold">Ingresar</h1>
+          <p class="text-muted text-sm mt-1">Usá tu usuario y contraseña.</p>
+        </div>
+        {error && <div role="alert" class="rounded-xl px-4 py-3 text-sm bg-dangersoft text-danger font-medium">{error}</div>}
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-medium">Usuario</span>
+          <input id="usuario" name="usuario" value={usuario} class="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-ink focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="60" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-medium">Contraseña</span>
+          <input id="password" name="password" type="password" class="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-ink focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent" autocomplete="current-password" required maxlength="200" />
+        </label>
+        <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand text-brandink font-semibold px-4 py-3.5 w-full hover:brightness-110 active:scale-[.98] transition">
+          Entrar
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        {
+          DEMO_MODE && (
+            <div class="bg-surface border border-line rounded-2xl p-4">
+              <div class="label mb-2">Usuarios de prueba · contraseña {PASSWORD_DEMO}</div>
+              <div class="grid grid-cols-3 gap-2">
+                {USUARIOS_DEMO.map((u) => (
+                  <button type="button" data-demo={u.usuario} class="rounded-xl border border-line bg-surface2 px-2 py-2 text-sm hover:border-brand">
+                    <div class="font-semibold">{u.usuario}</div>
+                    <div class="text-[11px] text-muted">{u.rol}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
+        }
+      </form>
+    </div>
+  </div>
+</Base>
+
+<script define:vars={{ clave: DEMO_MODE ? PASSWORD_DEMO : '' }}>
+  document.querySelectorAll('[data-demo]').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.getElementById('usuario').value = b.dataset.demo;
+      document.getElementById('password').value = clave;
+      b.closest('form').requestSubmit();
+    }),
+  );
+</script>

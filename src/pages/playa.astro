@@ -1,0 +1,12 @@
+---
+import PanelLayout from '../layouts/PanelLayout.astro';
+import Playa from '../components/vistas/Playa.tsx';
+import { cargarPanel } from '../lib/server/pagina';
+const t = Number(Astro.url.searchParams.get('t'));
+const sel = Number.isInteger(t) && t > 0 ? t : null;
+const panel = await cargarPanel(Astro);
+---
+
+<PanelLayout titulo="Vehículos en playa" vista="playa" panel={panel}>
+  <Playa client:load inicial={panel} seleccionInicial={sel} />
+</PanelLayout>

@@ -1,0 +1,1 @@
+ALTER TABLE `abonados` ADD `autorizado_por_id` integer REFERENCES usuarios(id);

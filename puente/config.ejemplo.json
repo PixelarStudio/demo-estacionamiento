@@ -1,0 +1,31 @@
+{
+  "sistema": {
+    "url": "https://direccion-del-sistema.vercel.app",
+    "token": "PEGAR-ACA-EL-CAMERA_TOKEN-DEL-SISTEMA"
+  },
+  "camaras": [
+    {
+      "nombre": "entrada",
+      "host": "192.168.1.108",
+      "puerto": 80,
+      "usuario": "puente",
+      "clave": "CLAVE-DEL-USUARIO-PUENTE-EN-LA-CAMARA",
+      "canal": 1,
+      "latidoSeg": 5,
+      "eventos": ["TrafficJunction"]
+    },
+    {
+      "nombre": "salida",
+      "host": "192.168.1.109",
+      "puerto": 80,
+      "usuario": "puente",
+      "clave": "CLAVE-DEL-USUARIO-PUENTE-EN-LA-CAMARA",
+      "canal": 1,
+      "latidoSeg": 5,
+      "eventos": ["TrafficJunction"]
+    }
+  ],
+  "carpetaDatos": "datos",
+  "guardarFotos": true,
+  "diasFotos": 30
+}

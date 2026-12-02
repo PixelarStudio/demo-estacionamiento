@@ -1,0 +1,11 @@
+---
+import PanelLayout from '../layouts/PanelLayout.astro';
+import Historial from '../components/vistas/Historial.tsx';
+import { cargarPanel } from '../lib/server/pagina';
+
+const panel = await cargarPanel(Astro);
+---
+
+<PanelLayout titulo="Historial" vista="historial" panel={panel}>
+  <Historial client:load inicial={panel} />
+</PanelLayout>
